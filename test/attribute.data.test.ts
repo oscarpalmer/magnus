@@ -4,8 +4,8 @@ import {Controller, magnus} from '../src';
 type Data = {
 	array: unknown[];
 	check: boolean;
-	date: string;
-	datetime: string;
+	date: Date;
+	datetime: Date;
 	number: number;
 	object: object;
 	radio: string;
@@ -96,8 +96,8 @@ test('data attribute', async () => {
 		expect(controller.data).toEqual({
 			array: [1, 2, 3],
 			check: true,
-			date: '1992-01-02',
-			datetime: '1992-01-02T12:34:56',
+			date: new Date(1992, 0, 2),
+			datetime: new Date(1992, 0, 2, 12, 34, 56),
 			number: 123,
 			object: {key: 'value'},
 			radio: 'alpha',
@@ -116,8 +116,8 @@ test('data attribute', async () => {
 
 	controller.data.array = [4, 5, 6];
 	controller.data.check = false;
-	controller.data.date = '2000-01-01';
-	controller.data.datetime = '2000-01-01T00:00';
+	controller.data.date = '2000-01-01' as never;
+	controller.data.datetime = new Date(2000, 0, 1, 0, 0);
 	controller.data.number = 123;
 	controller.data.object = {key: 'new value'};
 	controller.data.radio = 'omega';
@@ -129,8 +129,8 @@ test('data attribute', async () => {
 		expect(controller.data).toEqual({
 			array: [4, 5, 6],
 			check: false,
-			date: '2000-01-01',
-			datetime: '2000-01-01T00:00:00',
+			date: new Date(2000, 0, 1),
+			datetime: new Date(2000, 0, 1, 0, 0),
 			number: 123,
 			object: {key: 'new value'},
 			radio: 'omega',
@@ -150,8 +150,8 @@ test('data attribute', async () => {
 	controller.data = {
 		array: [7, 8, 9],
 		check: true,
-		date: '1900-01-01',
-		datetime: '1900-01-01T00:00:00',
+		date: new Date(1900, 0, 1),
+		datetime: new Date(1900, 0, 1, 0, 0, 0),
 		number: 456,
 		object: {key: 'another value'},
 		radio: 'alpha',
@@ -164,8 +164,8 @@ test('data attribute', async () => {
 		expect(controller.data).toEqual({
 			array: [7, 8, 9],
 			check: true,
-			date: '1900-01-01',
-			datetime: '1900-01-01T00:00:00',
+			date: new Date(1900, 0, 1),
+			datetime: new Date(1900, 0, 1, 0, 0, 0),
 			number: 456,
 			object: {key: 'another value'},
 			radio: 'alpha',

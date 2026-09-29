@@ -298,7 +298,7 @@ When a value is set — from the seed attribute or programmatically — Magnus r
 
 #### Typed data
 
-By default, values are stored as-is. Declare a static `types` property to have Magnus parse them into a specific shape instead: `array`, `boolean`, `color`, `date`, `datetime`, `number`, `object`, `string`, or `time`.
+By default, data values are stored as-is. Declare a static `types`-property to have Magnus parse them into a specific shape instead: `array`, `boolean`, `color`, `date`, `datetime`, `number`, `object`, `string`, or `time`.
 
 ```typescript
 import {Controller} from '@oscarpalmer/magnus';

@@ -112,7 +112,7 @@ test('date', () => {
 	const {length} = values;
 
 	for (let index = 0; index < length; index += 1) {
-		expect(getDataValue('date', values[index])).toBeTypeOf(index < 4 ? 'string' : 'undefined');
+		expect(getDataValue('date', values[index])).toBeTypeOf(index < 4 ? 'object' : 'undefined');
 	}
 });
 

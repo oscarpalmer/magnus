@@ -4,7 +4,7 @@ import {getString} from '@oscarpalmer/atoms/string';
 import {camelCase} from '@oscarpalmer/atoms/string/case';
 import {dispatch} from '@oscarpalmer/toretto/event';
 import {EVENT_CHANGE, FORMAT_PRETTY, FORMAT_RAW, TYPE_INPUT, TYPE_OUTPUT} from '../constants';
-import {getDataValue} from '../helpers/data.helper';
+import {getDataString, getDataValue} from '../helpers/data.helper';
 import type {Context, Data, DataTypes, DataUpdateParameters, DataValue} from '../models';
 
 // #region Instances
@@ -36,10 +36,10 @@ function Data(this: any, context: Context, types: DataTypes): void {
 				const type = types[name];
 
 				const previous = Reflect.get(target, name);
-				const previousAsString = getString(previous);
+				const previousAsString = getDataString(previous, type);
 
 				const nextValue = getDataValue(type, value);
-				const nextAsString = getString(nextValue);
+				const nextAsString = getDataString(nextValue, type);
 
 				if (typeof previous === typeof nextValue && previousAsString === nextAsString) {
 					return true;

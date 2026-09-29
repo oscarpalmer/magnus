@@ -3,12 +3,25 @@ import {isArrayOrPlainObject, isPlainObject} from '@oscarpalmer/atoms/is';
 import type {ArrayOrPlainObject, GenericCallback, PlainObject} from '@oscarpalmer/atoms/models';
 import {getNumber} from '@oscarpalmer/atoms/number';
 import {getString, parse} from '@oscarpalmer/atoms/string';
-import {MINUTE} from '@oscarpalmer/datum/constants';
 import {getDate} from '@oscarpalmer/datum/get';
-import {EXPRESSION_FALSE, EXPRESSION_TIME, EXPRESSION_TRUE, TYPES_DATA} from '../constants';
+import {
+	EXPRESSION_DATE,
+	EXPRESSION_FALSE,
+	EXPRESSION_TIME,
+	EXPRESSION_TRUE,
+	TYPES_DATA,
+} from '../constants';
 import type {Context, DataType, DataTypes} from '../models';
 
 // #region Functions
+
+export function getDataString(value: unknown, type: DataType): string {
+	if (value instanceof Date) {
+		return getDateString(value, type);
+	}
+
+	return getString(value);
+}
 
 export function getDataTypes(input: unknown): DataTypes {
 	const types: DataTypes = {};
@@ -64,16 +77,52 @@ function getColorValue(value: unknown): string | undefined {
 	return isHexColor(value) ? `#${getNormalizedHex(value)}` : undefined;
 }
 
-function getDateValue(value: unknown, type: DataType): string | undefined {
-	const date = getDate(value);
+function getDateString(value: Date, type: DataType): string {
+	const month = pad(value.getMonth() + 1);
+	const day = pad(value.getDate());
 
-	if (date == null) {
-		return;
+	const first = `${value.getFullYear()}-${month}-${day}`;
+
+	if (type === 'date') {
+		return first;
 	}
 
-	return new Date(date.valueOf() - date.getTimezoneOffset() * MINUTE)
-		.toISOString()
-		.slice(0, type === 'date' ? 10 : 19);
+	const hours = pad(value.getHours());
+	const minutes = pad(value.getMinutes());
+	const seconds = pad(value.getSeconds());
+	const milliseconds = pad(value.getMilliseconds(), 3);
+
+	return `${first}T${hours}:${minutes}:${seconds}.${milliseconds}`;
+}
+
+function getDateValue(value: unknown, type: DataType): Date | undefined {
+	if (type === 'datetime') {
+		return getDate(value);
+	}
+
+	if (typeof value === 'string') {
+		const [, year, month, day] = EXPRESSION_DATE.exec(value) ?? [];
+
+		if (year != null) {
+			return getLocalDate(Number(year), Number(month) - 1, Number(day));
+		}
+	}
+
+	const date = getDate(value);
+
+	return date == null
+		? undefined
+		: getLocalDate(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function getLocalDate(year: number, month: number, day: number): Date {
+	const date = new Date(0);
+
+	// `setFullYear` avoids the `new Date(y, m, d)` quirk of mapping years 0–99 to 1900–1999
+	date.setFullYear(year, month, day);
+	date.setHours(0, 0, 0, 0);
+
+	return date;
 }
 
 function getNumberValue(value: unknown): number | undefined {
@@ -105,8 +154,8 @@ function getTime(value: unknown): string | undefined {
 	return parseTime(value);
 }
 
-function pad(value?: number | string): string {
-	return getString(value ?? '').padStart(2, '0');
+function pad(value?: number | string, padding?: number): string {
+	return getString(value ?? '').padStart(padding ?? 2, '0');
 }
 
 function parseTime(value: unknown): string | undefined {
