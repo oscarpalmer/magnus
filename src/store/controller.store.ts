@@ -88,21 +88,16 @@ function removeController(this: Controllers, name: string): void {
 
 function removeInstance(controller: StoredController, context: Context): void {
 	context.actions.clear();
+	context.data.clear();
 	context.targets.clear();
 
 	context.controller.disconnect?.();
 
 	controller.instances.delete(context.state.element);
 
-	const elements = [context.state.element, ...context.state.element.querySelectorAll('*')];
-	const {length} = elements;
-
-	for (let index = 0; index < length; index += 1) {
-		contexts.disconnect(elements[index], context.state.name);
-	}
+	contexts.clear(context);
 
 	context.state.element = undefined as never;
-	context.state.name = undefined as never;
 }
 
 // #endregion

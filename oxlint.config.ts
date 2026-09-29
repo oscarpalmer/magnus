@@ -1,8 +1,8 @@
 import {defineConfig} from 'oxlint';
-import rules from './node_modules/@oscarpalmer/atoms/plugin/rules.js';
+import rules from '@oscarpalmer/atoms/eslint/rules';
 
 export default defineConfig({
-	jsPlugins: ['./node_modules/@oscarpalmer/atoms/plugin/index.js'],
+	jsPlugins: ['@oscarpalmer/atoms/eslint'],
 	rules: {
 		...rules,
 	},

@@ -2,6 +2,8 @@ import type {DataFormat, DataType, ParsedAttributeType} from './models';
 
 // #region Variables
 
+export const CONTENT_EDITABLE = 'contenteditable';
+
 export const EVENT_CHANGE: Set<string> = new Set(['checkbox', 'radio']);
 
 export const EVENT_DEFAULTS: Record<string, string> = {

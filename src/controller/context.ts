@@ -7,15 +7,11 @@ import {createEvents} from './events';
 
 // #region Instances
 
-function Context(
-	this: any,
-	name: string,
-	element: Element,
-	controller: StoredController,
-): void {
+function Context(this: any, name: string, element: Element, controller: StoredController): void {
 	this.state = {element, name};
 
 	this.actions = createActions();
+	this.connections = new Set();
 	this.data = createData(this, controller.types);
 	this.events = createEvents(this);
 	this.targets = createTargets(this);

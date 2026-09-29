@@ -1,4 +1,4 @@
-import {expect, test} from 'vitest';
+import {expect, test} from 'vite-plus/test';
 import {createActions} from '../src/store/action.store';
 
 test('action store', () => {

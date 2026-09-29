@@ -1,4 +1,4 @@
-import {afterAll, expect, test, vi} from 'vitest';
+import {afterAll, expect, test, vi} from 'vite-plus/test';
 import {Controller, magnus} from '../src';
 
 // cross-controller action bindings resolve via a `requestAnimationFrame` retry
@@ -322,4 +322,100 @@ test('action attribute: removal does not retry', async () => {
 	spy.mockRestore();
 
 	container.remove();
+});
+
+// the external source is missing, so the binding keeps retrying until it's appended
+async function createPendingBinding(prefix: string): Promise<PendingBinding> {
+	const state: PendingBinding = {
+		container: document.createElement('div'),
+		pinged: 0,
+		source: document.createElement('div'),
+	};
+
+	magnus.add(`${prefix}-source`, class extends Controller {});
+
+	magnus.add(
+		`${prefix}-listener`,
+		class extends Controller {
+			onPing(): void {
+				state.pinged += 1;
+			}
+		},
+	);
+
+	state.container.innerHTML = `<div :${prefix}-listener>
+	<span on:${prefix}-source.ping="${prefix}-listener.onPing"></span>
+</div>`;
+
+	state.source.setAttribute(`:${prefix}-source`, '');
+
+	document.body.append(state.container);
+
+	await nextFrame();
+
+	return state;
+}
+
+async function resolvePendingBinding(state: PendingBinding): Promise<void> {
+	state.container.append(state.source);
+
+	for (let index = 0; index < 12; index += 1) {
+		await nextFrame();
+	}
+
+	state.source.dispatchEvent(new Event('ping'));
+}
+
+type PendingBinding = {
+	container: HTMLDivElement;
+	pinged: number;
+	source: HTMLDivElement;
+};
+
+test('action attribute: removal cancels a pending add', async () => {
+	const state = await createPendingBinding('cancel');
+
+	state.container.querySelector('span')?.removeAttribute('on:cancel-source.ping');
+
+	await nextFrame();
+
+	await resolvePendingBinding(state);
+
+	expect(state.pinged).toBe(0);
+
+	state.container.remove();
+});
+
+test('action attribute: re-adding while pending', async () => {
+	const state = await createPendingBinding('re-add');
+	const span = state.container.querySelector('span');
+
+	span?.removeAttribute('on:re-add-source.ping');
+
+	// separate frames, so removal and re-add aren't observed in the same mutation batch
+	await nextFrame();
+
+	span?.setAttribute('on:re-add-source.ping', 're-add-listener.onPing');
+
+	await nextFrame();
+
+	await resolvePendingBinding(state);
+
+	expect(state.pinged).toBe(1);
+
+	state.container.remove();
+});
+
+test('action attribute: detaching the controller cancels a pending add', async () => {
+	const state = await createPendingBinding('detach');
+
+	state.container.querySelector('div')?.removeAttribute(':detach-listener');
+
+	await nextFrame();
+
+	await resolvePendingBinding(state);
+
+	expect(state.pinged).toBe(0);
+
+	state.container.remove();
 });

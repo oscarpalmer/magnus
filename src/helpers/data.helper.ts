@@ -71,11 +71,9 @@ function getDateValue(value: unknown, type: DataType): string | undefined {
 		return;
 	}
 
-	timezoneModifier ??= date.getTimezoneOffset() * MINUTE;
-
-	return new Date(date.valueOf() - timezoneModifier)
+	return new Date(date.valueOf() - date.getTimezoneOffset() * MINUTE)
 		.toISOString()
-		.slice(0, type === 'date' ? 10 : 16);
+		.slice(0, type === 'date' ? 10 : 19);
 }
 
 function getNumberValue(value: unknown): number | undefined {
@@ -158,7 +156,5 @@ const transformers: Partial<Record<DataType, (value: unknown, type: DataType) =>
 	object: getObjectValue,
 	time: getTime,
 };
-
-let timezoneModifier: number;
 
 // #endregion

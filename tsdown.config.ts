@@ -1,4 +1,4 @@
-import {defineConfig} from 'tsdown';
+import {defineConfig} from 'vite-plus/pack';
 
 const watch = process.argv.includes('--watch');
 
@@ -12,6 +12,7 @@ export default defineConfig({
 		},
 	],
 	deps: {
+		resolveDepSubpath: true,
 		alwaysBundle: /^@oscarpalmer/,
 		onlyBundle: false,
 	},

@@ -4,7 +4,7 @@ import type {Action, ActionListeners, ActionParameters, Actions} from '../models
 
 // #region Instances
 
-function Action(this: any, actions: Actions, parameters: ActionParameters) {
+function Action(this: any, actions: Actions, parameters: ActionParameters): void {
 	this.actions = actions;
 	this.callback = parameters.callback;
 	this.options = parameters.options;

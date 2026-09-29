@@ -1,5 +1,5 @@
 import {noop} from '@oscarpalmer/atoms/function';
-import {afterAll, expect, test, vi} from 'vitest';
+import {afterAll, expect, test, vi} from 'vite-plus/test';
 import {Controller, magnus} from '../src';
 
 class EventsController extends Controller {

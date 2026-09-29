@@ -1,4 +1,4 @@
-import {expect, test} from 'vitest';
+import {expect, test} from 'vite-plus/test';
 import {Controller} from '../src';
 import {createContext} from '../src/controller/context';
 import {createStoredController} from '../src/store/controller.store';

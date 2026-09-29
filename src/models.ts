@@ -61,6 +61,11 @@ type ParsedAttributeOriginal = {
 
 export type ParsedAttributeType = 'action' | 'controller' | 'data' | 'input' | 'output' | 'target';
 
+export type PendingAttribute = {
+	canceled: boolean;
+	key: string;
+};
+
 // #endregion
 
 // #region Context
@@ -68,6 +73,7 @@ export type ParsedAttributeType = 'action' | 'controller' | 'data' | 'input' | '
 export type Context = {
 	readonly actions: Actions;
 	readonly controller: InstanceType<ControllerConstructor>;
+	readonly connections: Set<Element>;
 	readonly data: Data;
 	readonly events: Events;
 	readonly state: ContextState;
@@ -81,11 +87,9 @@ type ContextState = {
 
 export type Contexts = {
 	readonly store: WeakMap<Element, Record<string, Context>>;
-
+	clear(context: Context): void;
 	connect(element: Element, context: Context): void;
-
-	disconnect(element: Element, name?: string): void;
-
+	disconnect(element: Element): void;
 	get(element: Element, name: string): Context | undefined;
 };
 
@@ -117,10 +121,11 @@ export type StoredController = {
 
 export type Data = {
 	readonly focused: Set<string>;
-	readonly frames: Record<string, number | undefined>;
+	frames: Record<string, number | undefined>;
 	readonly ignored: Set<string>;
-	readonly types: DataTypes;
-	readonly value: PlainObject;
+	types: DataTypes;
+	value: PlainObject;
+	clear(): void;
 };
 
 export type DataFormat = 'pretty' | 'raw';

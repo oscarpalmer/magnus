@@ -1,4 +1,4 @@
-import {afterAll, expect, test, vi} from 'vitest';
+import {afterAll, expect, test, vi} from 'vite-plus/test';
 import {Controller, magnus} from '../src';
 
 type Data = {
@@ -97,7 +97,7 @@ test('data attribute', async () => {
 			array: [1, 2, 3],
 			check: true,
 			date: '1992-01-02',
-			datetime: '1992-01-02T12:34',
+			datetime: '1992-01-02T12:34:56',
 			number: 123,
 			object: {key: 'value'},
 			radio: 'alpha',
@@ -130,7 +130,7 @@ test('data attribute', async () => {
 			array: [4, 5, 6],
 			check: false,
 			date: '2000-01-01',
-			datetime: '2000-01-01T00:00',
+			datetime: '2000-01-01T00:00:00',
 			number: 123,
 			object: {key: 'new value'},
 			radio: 'omega',
@@ -151,7 +151,7 @@ test('data attribute', async () => {
 		array: [7, 8, 9],
 		check: true,
 		date: '1900-01-01',
-		datetime: '1900-01-01T09:15',
+		datetime: '1900-01-01T00:00:00',
 		number: 456,
 		object: {key: 'another value'},
 		radio: 'alpha',
@@ -165,7 +165,7 @@ test('data attribute', async () => {
 			array: [7, 8, 9],
 			check: true,
 			date: '1900-01-01',
-			datetime: '1900-01-01T09:15',
+			datetime: '1900-01-01T00:00:00',
 			number: 456,
 			object: {key: 'another value'},
 			radio: 'alpha',

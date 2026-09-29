@@ -4,8 +4,8 @@ import {controllers} from './store/controller.store';
 
 // #region Instances
 
-function Magnus(this: Magnus): void {
-	//
+function Magnus(this: any): void {
+	// ?
 }
 
 Magnus.prototype.add = addController;
@@ -13,8 +13,10 @@ Magnus.prototype.remove = removeController;
 Magnus.prototype.start = startMagnus;
 Magnus.prototype.stop = stopMagnus;
 
-Object.defineProperty(Magnus.prototype, 'active', {
-	get: getActive,
+Object.defineProperties(Magnus.prototype, {
+	active: {
+		get: getActive,
+	},
 });
 
 // #endregion

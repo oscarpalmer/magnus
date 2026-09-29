@@ -57,9 +57,20 @@ function Data(this: any, context: Context, types: DataTypes): void {
 	);
 }
 
+Data.prototype.clear = clearData;
+
 // #endregion
 
 // #region Functions
+
+function clearData(this: Data): void {
+	this.focused.clear();
+	this.ignored.clear();
+
+	this.frames = {};
+	this.types = {};
+	this.types = {};
+}
 
 export function createData(context: Context, types: DataTypes): Data {
 	// @ts-expect-error All good, no worries :-)
@@ -169,7 +180,7 @@ export function setValueFromAttribute(context: Context, name: string, value: str
 
 	context.data.focused.add(attribute);
 
-	context.data.value[name] = value;
+	context.data.value[name] = getDataValue(context.data.types[name], value);
 }
 
 function updateContent(element: Element, value: string): string | undefined {

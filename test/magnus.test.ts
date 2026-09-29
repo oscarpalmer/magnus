@@ -1,4 +1,4 @@
-import {afterAll, expect, test, vi} from 'vitest';
+import {afterAll, expect, test, vi} from 'vite-plus/test';
 import {magnus, setController} from '../src';
 import {Controller} from '../src/controller';
 

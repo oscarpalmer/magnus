@@ -1,5 +1,5 @@
 import {defineConfig} from 'vite-plus';
-import rules from './node_modules/@oscarpalmer/atoms/plugin/rules.js';
+import rules from '@oscarpalmer/atoms/eslint/rules';
 
 export default defineConfig({
 	base: './',
@@ -10,13 +10,16 @@ export default defineConfig({
 		useTabs: true,
 	},
 	lint: {
-		jsPlugins: ['./node_modules/@oscarpalmer/atoms/plugin/index.js'],
+		jsPlugins: ['@oscarpalmer/atoms/eslint'],
 		rules: {
 			...rules,
 		},
 	},
 	logLevel: 'silent',
 	pack: {
+		deps: {
+			resolveDepSubpath: true,
+		},
 		clean: false,
 		dts: true,
 		entry: ['./src/**/*.ts'],

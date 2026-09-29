@@ -10,11 +10,11 @@ Magnus reads attributes on HTML you already have and wires them to controllers, 
 
 | Term               | Is                                                                                                  | Is not                                                                                |
 | ------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| __Controller__     | A class that implements behavior for one named group of elements, found via the `:name` attribute   | A component that renders HTML                                                         |
-| __Target__         | A named reference to element(s) inside a controller, found via `target:controller.name`             | Unique per name — one target name can match several elements                          |
-| __Action__         | An event handler on an element, wired to a controller method via `on:`                              | Limited to one event or one controller per element                                    |
-| __Input / output__ | Built-in targets that read from, or write to, a controller's data                                   | Symmetric — an output never writes back to data                                       |
-| __Data__           | Flat, optionally typed state seeded from `controller-name`-prefixed attributes, then held in memory | A deep state-management system — nesting works, but Magnus doesn't help you manage it |
+| **Controller**     | A class that implements behavior for one named group of elements, found via the `:name` attribute   | A component that renders HTML                                                         |
+| **Target**         | A named reference to element(s) inside a controller, found via `target:controller.name`             | Unique per name — one target name can match several elements                          |
+| **Action**         | An event handler on an element, wired to a controller method via `on:`                              | Limited to one event or one controller per element                                    |
+| **Input / output** | Built-in targets that read from, or write to, a controller's data                                   | Symmetric — an output never writes back to data                                       |
+| **Data**           | Flat, optionally typed state seeded from `controller-name`-prefixed attributes, then held in memory | A deep state-management system — nesting works, but Magnus doesn't help you manage it |
 
 ## Quick start
 
@@ -22,11 +22,11 @@ Start with some HTML:
 
 ```html
 <div :talin>
-  <input target:talin.input type="text" />
+	<input target:talin.input type="text" />
 
-  <button on:click="talin.greet">Greet</button>
+	<button on:click="talin.greet">Greet</button>
 
-  <pre target:talin.output></pre>
+	<pre target:talin.output></pre>
 </div>
 ```
 
@@ -36,9 +36,9 @@ Start with some HTML:
 import {Controller} from '@oscarpalmer/magnus';
 
 export class Talin extends Controller {
-  greet(): void {
-    this.targets.get('output')!.textContent = (this.targets.get('input') as HTMLInputElement).value;
-  }
+	greet(): void {
+		this.targets.get('output')!.textContent = (this.targets.get('input') as HTMLInputElement).value;
+	}
 }
 ```
 
@@ -91,7 +91,7 @@ import {magnus} from '@oscarpalmer/magnus';
 
 magnus.active; // `true`: is Magnus currently observing the document?
 
-magnus.stop();  // Stops observing. Existing controller instances are untouched.
+magnus.stop(); // Stops observing. Existing controller instances are untouched.
 magnus.start(); // Resumes observing from the current DOM state.
 ```
 
@@ -127,7 +127,7 @@ Removing an element's `:name` attribute — or removing the element itself — d
 ```typescript
 import {removeController, setController} from '@oscarpalmer/magnus';
 
-setController(element, 'talin');    // Same as setting the `:talin` attribute
+setController(element, 'talin'); // Same as setting the `:talin` attribute
 removeController(element, 'talin'); // Same as removing the `:talin` attribute
 ```
 
@@ -145,12 +145,21 @@ A target is a named reference to one or more elements inside a controller, decla
 import {Controller} from '@oscarpalmer/magnus';
 
 export class Talin extends Controller {
-  getTargets(): void {
-    this.targets.get('output');     // The first matching element, or `undefined`
-    this.targets.getAll('output');  // Every matching element, as an array
-    this.targets.has('output');     // `true` if at least one match exists
-    this.targets.find('pre');       // The first descendant matching a selector — any selector `querySelectorAll` accepts, not just targets
-  }
+	// Custom method for showcasing built-in target-methods
+	getTargets(): void {
+		// Returns the first target (or undefined, if none exists)
+		const target = this.targets.get('output');
+
+		// Returns an array of targets
+		const targets = this.targets.getAll('output');
+
+		// Returns true if at least one target exists
+		const has = this.targets.has('output');
+
+		// Finds and returns an array of elements within the controller (not just targets!),
+		// and accepts whatever 'querySelectorAll' will take
+		const found = this.targets.find('pre');
+	}
 }
 ```
 
@@ -161,7 +170,7 @@ export class Talin extends Controller {
 ```typescript
 import {removeTarget, setTarget} from '@oscarpalmer/magnus';
 
-setTarget(element, 'talin', 'output');    // Same as setting the `target:talin.output` attribute
+setTarget(element, 'talin', 'output'); // Same as setting the `target:talin.output` attribute
 removeTarget(element, 'talin', 'output'); // Same as removing the `target:talin.output` attribute
 ```
 
@@ -178,13 +187,13 @@ Either form accepts a specific instance (`controller.id.method`), options, and m
 
 `on:[event=]"controller[.id].method[:options]"`
 
-| Part         | Required | Description                                                                                                                                                       |
-| ------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `controller` | yes      | Name of the controller to call                                                                                                                                    |
-| `method`     | yes      | Name of the method to call. Must not be `connect`, `disconnect`, `constructor`, or start with `__` — Magnus silently skips wiring the action rather than erroring |
-| `id`         | no       | Targets one specific controller instance instead of the nearest match                                                                                             |
-| `event`      | no       | Event name. Omit it to use the element's inferred default                                                                                                         |
-| `options`    | no       | Colon-separated event-listener options (see below)                                                                                                                |
+|         Part | Required | Description                                                                                                                                                                                                         |
+| -----------: | :------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `controller` | &check;  | Name of controller                                                                                                                                                                                                  |
+|     `method` | &check;  | Name of controller method                                                                                                                                                                                           |
+|    `options` | &ndash;  | Event options; a colon-separated string that may contain:<br><ul><li>`a` or `active` for allowing `preventDefault`</li><li>`c` or `capture` for capturing events</li><li>`o` or `once` for handling event once</li> |
+|         `id` | &ndash;  | ID for element that has the controller                                                                                                                                                                              |
+|      `event` | &ndash;  | Event name<br>_(Whenever event is omitted, Magnus will try to interpret a default event type based on the element)_                                                                                                 |
 
 Options, when present, are one or more of:
 
@@ -200,9 +209,9 @@ Options, when present, are one or more of:
 import {Controller} from '@oscarpalmer/magnus';
 
 export class Talin extends Controller {
-  greet(): void {
-    // Called once, on the next click
-  }
+	greet(): void {
+		// Called once, on the next click
+	}
 }
 ```
 
@@ -224,15 +233,15 @@ Every controller has an `events` helper for dispatching its own events and manag
 import {Controller} from '@oscarpalmer/magnus';
 
 export class Talin extends Controller {
-  trigger(): void {
-    this.events.dispatch('event');
-    this.events.dispatch('event', target);
-    this.events.dispatch('event', options, target);
+	trigger(): void {
+		this.events.dispatch('event');
+		this.events.dispatch('event', target);
+		this.events.dispatch('event', options, target);
 
-    const off = this.events.on('event', callback);
+		const off = this.events.on('event', callback);
 
-    this.events.off('event', callback);
-  }
+		this.events.off('event', callback);
+	}
 }
 ```
 
@@ -248,8 +257,8 @@ When an input's value changes, Magnus stores it in the controller's data and pus
 
 ```html
 <div>
-  <label for="message">Message</label>
-  <textarea id="message" input:talin.message></textarea>
+	<label for="message">Message</label>
+	<textarea id="message" input:talin.message></textarea>
 </div>
 <pre output:talin.message></pre>
 ```
@@ -268,10 +277,10 @@ Add a `:raw` or `:pretty` suffix to read or write a whole object — one key, or
 ```typescript
 import {removeInput, removeOutput, setInput, setOutput} from '@oscarpalmer/magnus';
 
-setInput(element, 'talin', 'message');  // Same as setting the `input:talin.message` attribute
+setInput(element, 'talin', 'message'); // Same as setting the `input:talin.message` attribute
 setOutput(element, 'talin', 'message'); // Same as setting the `output:talin.message` attribute
 
-removeInput(element, 'talin', 'message');  // Same as removing the `input:talin.message` attribute
+removeInput(element, 'talin', 'message'); // Same as removing the `input:talin.message` attribute
 removeOutput(element, 'talin', 'message'); // Same as removing the `output:talin.message` attribute
 ```
 
@@ -295,9 +304,9 @@ By default, values are stored as-is. Declare a static `types` property to have M
 import {Controller} from '@oscarpalmer/magnus';
 
 export class Talin extends Controller {
-  static readonly types = {
-    myCoolProperty: 'string',
-  } as const;
+	static readonly types = {
+		myCoolProperty: 'string',
+	} as const;
 }
 ```
 
@@ -309,9 +318,10 @@ export class Talin extends Controller {
 import {Controller} from '@oscarpalmer/magnus';
 
 export class Talin extends Controller {
-  onAlert(): void {
-    alert(this.data.myCoolProperty);
-  }
+	// Custom method accessing your custom data property
+	onAlert(): void {
+		alert(this.data.myCoolProperty);
+	}
 }
 ```
 

@@ -5,6 +5,7 @@ import {
 	TYPE_CONTROLLER,
 } from '../../constants';
 import type {ParsedAttribute} from '../../models';
+import {getActionAttributeName} from './action.attribute';
 import {handleContextualAttribute, handleControllerAttribute} from './index';
 
 // #region Functions
@@ -109,6 +110,7 @@ function handleActionAttributes(
 					element,
 					createActionAttribute(name, token, nameMatches, valueMatches),
 					added,
+					getActionAttributeName(name, token),
 				);
 			}
 		}

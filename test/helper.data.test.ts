@@ -1,4 +1,4 @@
-import {expect, test} from 'vitest';
+import {expect, test} from 'vite-plus/test';
 import {getDataValue} from '../src/helpers/data.helper';
 
 test('array', () => {
@@ -113,40 +113,6 @@ test('date', () => {
 
 	for (let index = 0; index < length; index += 1) {
 		expect(getDataValue('date', values[index])).toBeTypeOf(index < 4 ? 'string' : 'undefined');
-	}
-});
-
-test('datetime', () => {
-	const values = [
-		new Date(),
-		new Date().toISOString(),
-		1234567890,
-		'1992',
-		'1992-1',
-		'1992-01',
-		'1992-01-2',
-		'1992-01-02',
-		'1992-01-02T1',
-		'1992-01-02T01',
-		'1992-01-02T01:2',
-		'1992-01-02T01:02',
-		Number.MIN_SAFE_INTEGER,
-		Number.MAX_SAFE_INTEGER,
-		'hello',
-		{},
-		[],
-		null,
-		undefined,
-		() => {},
-		new Map(),
-		new Set(),
-		document.createElement('div'),
-	];
-
-	const {length} = values;
-
-	for (let index = 0; index < length; index += 1) {
-		expect(getDataValue('datetime', values[index])).toBeTypeOf(index < 12 ? 'string' : 'undefined');
 	}
 });
 

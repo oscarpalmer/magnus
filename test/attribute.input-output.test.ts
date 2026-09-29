@@ -1,4 +1,4 @@
-import {afterAll, expect, test, vi} from 'vitest';
+import {afterAll, expect, test, vi} from 'vite-plus/test';
 import {Controller, magnus} from '../src';
 
 type Values = {
@@ -38,17 +38,18 @@ document.body.innerHTML = `<div
 >
 	<input type="checkbox" input:io-test.boolean />
 	<input type="number" input:io-test.number />
-	<input type="text" input:io-test.text />
 	<input type="submit" input:io-test.text />
-
+	
 	<select input:io-test.select>
 		<option value="1">A</option>
 		<option value="2">B</option>
 		<option value="3">C</option>
 	</select>
+	
+	<textarea output:io-test.textarea></textarea>
+	<textarea output:io-test.textarea></textarea>
 
-	<textarea output:io-test.textarea></textarea>
-	<textarea output:io-test.textarea></textarea>
+	<p contenteditable input:io-test.text></p>
 
 	<div output:io-test.ignored"></div>
 	<div output:io-test.invalid!></div>
@@ -89,7 +90,7 @@ test('input/output attribute', async () => {
 	const outputs = controller.targets.findAll<HTMLLIElement>('li');
 	const pre = controller.targets.find<HTMLPreElement>('pre')!;
 	const select = controller.targets.find<HTMLSelectElement>('select')!;
-	const text = controller.targets.find<HTMLInputElement>('input[type="text"]')!;
+	const text = controller.targets.find<HTMLParagraphElement>('p[contenteditable]')!;
 	const textareas = controller.targets.findAll<HTMLTextAreaElement>('textarea');
 
 	const [
@@ -157,7 +158,7 @@ test('input/output attribute', async () => {
 	checkbox.checked = true;
 	number.value = '123';
 	select.value = '3';
-	text.value = 'Magnus!';
+	text.textContent = 'Magnus!';
 
 	checkbox.dispatchEvent(new Event('change', {bubbles: true}));
 	number.dispatchEvent(new Event('input', {bubbles: true}));

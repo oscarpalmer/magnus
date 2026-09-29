@@ -2,7 +2,12 @@ import type {GenericCallback} from '@oscarpalmer/atoms/models';
 import {camelCase} from '@oscarpalmer/atoms/string/case';
 import {getEventParameters} from '../../helpers/event.helper';
 import {findTarget} from '../../helpers/misc.helper';
-import type {Context, EventAttributeParameters, ParsedAttribute} from '../../models';
+import type {
+	Context,
+	EventAttributeParameters,
+	ParsedAttribute,
+	PendingAttribute,
+} from '../../models';
 
 // #region Types
 
@@ -12,11 +17,13 @@ type CustomAction = {
 };
 
 export type HandleParameters = {
+	action: string;
 	attribute: ParsedAttribute;
 	callback: GenericCallback;
 	context: Context;
 	element: Element;
 	event: EventAttributeParameters;
+	pending?: PendingAttribute;
 	target: EventTarget;
 };
 
@@ -30,15 +37,12 @@ type Step = {
 
 // #region Functions
 
-function getActionName(name: string, value?: string | null): string {
-	return value == null || value.length === 0 ? name : `${name}/${value}`;
+export function getActionAttributeName(name: string, value?: string | null): string {
+	return `${name}${value == null || value.length === 0 ? '' : `/${value}`}`;
 }
 
 function handleAction(parameters: HandleParameters): void {
-	const {attribute, context, element, event, target} = parameters;
-	const {name, value} = attribute.original;
-
-	const action = getActionName(name, value);
+	const {action, context, element, event, target} = parameters;
 
 	if (context.actions.has(action)) {
 		context.actions.add(action, target, element);
@@ -61,6 +65,8 @@ export function handleActionAttribute(
 	element: Element,
 	attribute: ParsedAttribute,
 	added: boolean,
+	pending: PendingAttribute | undefined,
+	action: string,
 	custom: CustomAction,
 ): void;
 
@@ -69,6 +75,7 @@ export function handleActionAttribute(
 	element: Element,
 	attribute: ParsedAttribute,
 	added: boolean,
+	pending?: PendingAttribute,
 ): void;
 
 export function handleActionAttribute(
@@ -76,11 +83,13 @@ export function handleActionAttribute(
 	element: Element,
 	attribute: ParsedAttribute,
 	added: boolean,
+	pending?: PendingAttribute,
+	action?: string,
 	custom?: CustomAction,
 ): void {
 	if (!added) {
 		context.actions.remove(
-			getActionName(attribute.original.name, attribute.original.value),
+			action ?? getActionAttributeName(attribute.original.name, attribute.original.value),
 			element,
 		);
 
@@ -101,12 +110,26 @@ export function handleActionAttribute(
 				};
 
 	if (event != null) {
-		stepper(context, element, attribute, {custom, event, count: 0});
+		stepper(
+			context,
+			action ?? getActionAttributeName(attribute.original.name, attribute.original.value),
+			element,
+			attribute,
+			{custom, event, count: 0},
+			pending,
+		);
 	}
 }
 
-function stepper(context: Context, element: Element, attribute: ParsedAttribute, step: Step): void {
-	if (step.count >= 10) {
+function stepper(
+	context: Context,
+	action: string,
+	element: Element,
+	attribute: ParsedAttribute,
+	step: Step,
+	pending?: PendingAttribute,
+): void {
+	if (pending?.canceled || context.state.element == null || step.count >= 10) {
 		return;
 	}
 
@@ -126,15 +149,17 @@ function stepper(context: Context, element: Element, attribute: ParsedAttribute,
 		step.count += 1;
 
 		requestAnimationFrame(() => {
-			stepper(context, element, attribute, step);
+			stepper(context, action, element, attribute, step, pending);
 		});
 	} else {
 		handleAction({
+			action,
 			attribute,
 			callback,
 			element,
 			context,
 			event,
+			pending,
 			target,
 		});
 	}

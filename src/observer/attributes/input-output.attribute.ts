@@ -1,8 +1,8 @@
 import {parse} from '@oscarpalmer/atoms/string';
 import {camelCase} from '@oscarpalmer/atoms/string/case';
-import {EVENT_CHANGE, EVENT_IGNORED, TYPE_OUTPUT} from '../../constants';
+import {CONTENT_EDITABLE, EVENT_CHANGE, EVENT_IGNORED, TYPE_OUTPUT} from '../../constants';
 import {getDataValue, replaceData} from '../../helpers/data.helper';
-import type {Context, ParsedAttribute} from '../../models';
+import type {PendingAttribute, Context, ParsedAttribute} from '../../models';
 import {handleActionAttribute} from './action.attribute';
 import {handleTargetAttribute} from './target.attribute';
 
@@ -19,7 +19,9 @@ function getEventType(element: Element): string | undefined {
 		return;
 	}
 
-	return isInput || element instanceof HTMLTextAreaElement ? 'input' : undefined;
+	return isInput || element instanceof HTMLTextAreaElement || element.hasAttribute(CONTENT_EDITABLE)
+		? 'input'
+		: undefined;
 }
 
 function handleDataValue(
@@ -47,11 +49,13 @@ function handleInputAttribute(
 	element: Element,
 	attribute: ParsedAttribute,
 	added: boolean,
+	pending?: PendingAttribute,
 ): void {
 	const [, , , property, format] = attribute.matches[0];
 
 	const formatted = format == null ? '' : `:${format}`;
 	const full = `${property}${formatted}`;
+	const action = `${attribute.type}:${event}.${full}`;
 	const camelCased = camelCase(property);
 
 	handleActionAttribute(
@@ -60,11 +64,13 @@ function handleInputAttribute(
 		{
 			...attribute,
 			original: {
-				name: `${attribute.type}:${event}.${full}`,
+				name: action,
 				value: '',
 			},
 		},
 		added,
+		pending,
+		action,
 		{
 			event,
 			callback: (event: Event) => {
@@ -73,7 +79,7 @@ function handleInputAttribute(
 		},
 	);
 
-	handleTargetAttribute(context, element, attribute, added, `${attribute.type}.${full}`);
+	handleTargetAttribute(context, element, attribute, added, pending, `${attribute.type}.${full}`);
 }
 
 export function handleInputOutputAttribute(
@@ -81,6 +87,7 @@ export function handleInputOutputAttribute(
 	element: Element,
 	attribute: ParsedAttribute,
 	added: boolean,
+	pending?: PendingAttribute,
 ): void {
 	const event = getEventType(element);
 
@@ -94,10 +101,11 @@ export function handleInputOutputAttribute(
 			element,
 			attribute,
 			added,
+			pending,
 			`${attribute.type}.${property}${formatted}`,
 		);
 	} else {
-		handleInputAttribute(event, context, element, attribute, added);
+		handleInputAttribute(event, context, element, attribute, added, pending);
 	}
 }
 
@@ -111,10 +119,17 @@ function setDataValue(
 		return;
 	}
 
-	context.data.value[name] =
-		element instanceof HTMLInputElement && element.type === 'checkbox'
-			? element.checked
-			: getDataValue(context.data.types[name], value ?? element.value);
+	let actual: unknown;
+
+	if (element instanceof HTMLInputElement && element.type === 'checkbox') {
+		actual = element.checked;
+	} else if (element.hasAttribute(CONTENT_EDITABLE)) {
+		actual = value ?? element.textContent;
+	} else {
+		actual = value ?? element.value;
+	}
+
+	context.data.value[name] = getDataValue(context.data.types[name], actual);
 }
 
 // #endregion

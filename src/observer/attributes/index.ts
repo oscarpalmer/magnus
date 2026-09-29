@@ -1,7 +1,8 @@
 import {join} from '@oscarpalmer/atoms/string';
 import {camelCase} from '@oscarpalmer/atoms/string/case';
 import {EXPRESSION_CONTROLLER_ATTRIBUTE_PREFIX} from '../../constants';
-import type {Context, ParsedAttribute, ParsedAttributeType} from '../../models';
+import {cancelPendingAttribute, getPendingAttribute} from '../../helpers/attribute.helper';
+import type {Context, ParsedAttribute, ParsedAttributeType, PendingAttribute} from '../../models';
 import {contexts} from '../../store/context.store';
 import {controllers} from '../../store/controller.store';
 import {setValueFromAttribute} from '../../store/data.store';
@@ -16,6 +17,7 @@ type AttributeHandler = (
 	element: Element,
 	attribute: ParsedAttribute,
 	added: boolean,
+	pending?: PendingAttribute,
 ) => void;
 
 // #endregion
@@ -26,13 +28,22 @@ export function handleContextualAttribute(
 	element: Element,
 	attribute: ParsedAttribute,
 	added: boolean,
+	key?: string,
 ): void {
+	let pending: PendingAttribute | undefined;
+
+	if (added) {
+		pending = getPendingAttribute(element, key ?? attribute.original.name);
+	} else {
+		cancelPendingAttribute(element, key ?? attribute.original.name);
+	}
+
 	const callback = callbacks[attribute.type];
 
 	let count = 0;
 
 	function step(): void {
-		if (count >= 10) {
+		if (pending?.canceled || count >= 10) {
 			return;
 		}
 
@@ -45,9 +56,11 @@ export function handleContextualAttribute(
 		if (context == null && added) {
 			requestAnimationFrame(step);
 		} else if (context != null) {
-			contexts.connect(element, context);
+			if (added) {
+				contexts.connect(element, context);
+			}
 
-			callback?.(context, element, attribute, added);
+			callback?.(context, element, attribute, added, pending);
 		}
 	}
 
