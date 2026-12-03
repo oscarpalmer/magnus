@@ -59,7 +59,7 @@ function handleElement(element: Element, removed: boolean): void {
 	}
 }
 
-function handleNodes(nodes: NodeList | Node[], removed: boolean): void {
+function handleNodes(nodes: ArrayLike<Node>, removed: boolean): void {
 	const {length} = nodes;
 
 	for (let index = 0; index < length; index += 1) {
@@ -67,7 +67,7 @@ function handleNodes(nodes: NodeList | Node[], removed: boolean): void {
 
 		if (node instanceof Element) {
 			handleElement(node, removed);
-			handleNodes(node.childNodes, removed);
+			handleNodes(node.children, removed);
 		}
 	}
 }

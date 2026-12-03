@@ -1,4 +1,10 @@
-import {EXPRESSION_ATTRIBUTES, EXPRESSION_ATTRIBUTES_LENGTH, TYPES_ATTRIBUTE} from '../constants';
+import {
+	EXPRESSION_ATTRIBUTES,
+	EXPRESSION_ATTRIBUTES_LENGTH,
+	PART_DASH,
+	PREFIX_CONTROLLER,
+	TYPES_ATTRIBUTE,
+} from '../constants';
 import type {
 	ParsedAttribute,
 	ParsedAttributeData,
@@ -23,6 +29,10 @@ export function cancelPendingAttribute(element: Element, key: string): void {
 }
 
 function getAttributeData(name: string): AttributeData | undefined {
+	if (!name.includes(PREFIX_CONTROLLER) && !name.includes(PART_DASH)) {
+		return undefined;
+	}
+
 	for (let index = 0; index < EXPRESSION_ATTRIBUTES_LENGTH; index += 1) {
 		const matches = EXPRESSION_ATTRIBUTES[index].exec(name);
 

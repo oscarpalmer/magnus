@@ -58,15 +58,21 @@ function findController(
 	name: string,
 	id?: string,
 ): Context | undefined {
+	const controller = this.store.get(name);
+
+	if (controller == null) {
+		return undefined;
+	}
+
 	let found: Element | null;
 
 	if (id == null) {
-		found = origin.hasAttribute(`:${name}`) ? origin : findRelatives(origin, `[\\:${name}]`)[0];
+		found = origin.closest(`[\\:${name}]`) ?? findRelatives(origin, `[\\:${name}]`)[0];
 	} else {
 		found = origin.ownerDocument.getElementById(id);
 	}
 
-	return found == null ? undefined : this.store.get(name)?.instances.get(found);
+	return found == null ? undefined : controller.instances.get(found);
 }
 
 function hasController(this: Controllers, name: string): boolean {

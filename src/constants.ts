@@ -96,6 +96,8 @@ export const FORMAT_PRETTY = 'pretty';
 
 export const FORMAT_RAW = 'raw';
 
+export const PART_DASH = '-';
+
 export const PREFIX_CONTROLLER = ':';
 
 export const PREFIX_INPUT = 'input:';
